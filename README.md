@@ -78,9 +78,9 @@ go install github.com/rix4uni/urlcut@latest
 
 ### Download Prebuilt Binaries
 ```yaml
-wget https://github.com/rix4uni/urlcut/releases/download/v0.0.1/urlcut-linux-amd64-0.0.1.tgz
-tar -xvzf urlcut-linux-amd64-0.0.1.tgz
-rm -rf urlcut-linux-amd64-0.0.1.tgz
+wget https://github.com/rix4uni/urlcut/releases/download/v0.0.2/urlcut-linux-amd64-0.0.2.tgz
+tar -xvzf urlcut-linux-amd64-0.0.2.tgz
+rm -rf urlcut-linux-amd64-0.0.2.tgz
 mv urlcut ~/go/bin/urlcut
 ```
 
@@ -115,6 +115,9 @@ urlcut --depth 3 < urls.txt
 ## Flags
 
 - `--depth` - Number of path levels to include, or `all` for full hierarchy (default: 1)
+- `--domain` - Include base domain (no path) in output
+- `--silent` - Silent mode (suppress banner)
+- `--version` - Print version and exit
 
 ## Examples
 
@@ -142,6 +145,21 @@ https://example.com/a/b
 https://example.com/a/b/c
 https://example.com/a/b/c/d
 https://example.com/a/b/c/d/e
+```
+
+### Include Base Domain (--domain)
+
+Useful when you want to scan the root domain along with deeper paths:
+
+```console
+$ echo "https://example.com/api" | urlcut --domain --depth all
+https://example.com
+https://example.com/api
+
+$ echo "https://example.com/api/users" | urlcut --domain --depth 2
+https://example.com
+https://example.com/api
+https://example.com/api/users
 ```
 
 ### File Extension Filtering

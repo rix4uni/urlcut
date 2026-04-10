@@ -20,6 +20,7 @@ func main() {
 	depthStr := pflag.String("depth", "1", "Number of path levels to include, or 'all' for full hierarchy")
 	silent := pflag.Bool("silent", false, "Silent mode")
 	version := pflag.Bool("version", false, "Print the version of the tool and exit")
+	domain := pflag.Bool("domain", false, "Include base domain (no path) in output")
 	pflag.Parse()
 
 	if *version {
@@ -37,7 +38,6 @@ func main() {
 		raw := scanner.Text()
 		u, err := url.Parse(raw)
 		if err != nil {
-			fmt.Fprintln(os.Stderr, "Invalid URL:", raw)
 			continue
 		}
 
@@ -49,12 +49,15 @@ func main() {
 		} else {
 			maxDepth, err = strconv.Atoi(*depthStr)
 			if err != nil {
-				fmt.Fprintln(os.Stderr, "Invalid depth:", *depthStr)
 				continue
 			}
 			if maxDepth > len(parts) {
 				maxDepth = len(parts)
 			}
+		}
+
+		if *domain {
+			fmt.Println(u.Scheme + "://" + u.Host)
 		}
 
 		for d := 1; d <= maxDepth; d++ {
