@@ -78,9 +78,9 @@ go install github.com/rix4uni/urlcut@latest
 
 ### Download Prebuilt Binaries
 ```yaml
-wget https://github.com/rix4uni/urlcut/releases/download/v0.0.2/urlcut-linux-amd64-0.0.2.tgz
-tar -xvzf urlcut-linux-amd64-0.0.2.tgz
-rm -rf urlcut-linux-amd64-0.0.2.tgz
+wget https://github.com/rix4uni/urlcut/releases/download/v0.0.3/urlcut-linux-amd64-0.0.3.tgz
+tar -xvzf urlcut-linux-amd64-0.0.3.tgz
+rm -rf urlcut-linux-amd64-0.0.3.tgz
 mv urlcut ~/go/bin/urlcut
 ```
 
@@ -96,8 +96,11 @@ cd urlcut; go install
 ```console
 Usage of urlcut:
       --depth string   Number of path levels to include, or 'all' for full hierarchy (default "1")
-      --silent         Silent mode
-      --version        Print the version of the tool and exit
+      --domain         Include base domain (no path) in output
+      --length int     Maximum length for each path segment, 0 for no limit (default 15)
+      --nodigit          Skip URLs containing digits/numbers
+      --silent           Silent mode
+      --version          Print the version of the tool and exit
 ```
 
 ## Usage Examples
@@ -116,8 +119,18 @@ urlcut --depth 3 < urls.txt
 
 - `--depth` - Number of path levels to include, or `all` for full hierarchy (default: 1)
 - `--domain` - Include base domain (no path) in output
+- `--length` - Maximum length for each path segment, 0 for no limit (default: 15)
+- `--nodigit` - Skip URLs containing digits/numbers
 - `--silent` - Silent mode (suppress banner)
 - `--version` - Print version and exit
+
+## Auto-Filtering Features
+
+urlcut automatically cleans and filters URLs:
+
+- **File Extensions** - Skips paths with file extensions (`.php`, `.html`, `.png`, etc.)
+- **Special Characters** - Automatically removes junk characters (`"`, `'`, `,`, `$`, `!`, `;`, etc.) from URLs
+- **Multiple Protocols** - Skips URLs containing more than one `http://` or `https://`
 
 ## Examples
 
@@ -173,6 +186,29 @@ https://example.com/collections
 
 Notice: `/collections/mix-me-bhalfern.php` is skipped because it ends with `.php` (a file, not a directory).
 
+### Truncate Long Paths (--length)
+
+Useful when dealing with extremely long path segments from crawlers:
+
+```console
+$ echo "https://site-assets.example.com/media/W1siZiIsIjIwMjIvMDQvMjcv..." | urlcut --depth all --length 30
+https://site-assets.example.com/media
+https://site-assets.example.com/media/W1siZiIsIjIwMjIvMDQvMjcvMDAvMjI
+```
+
+### Skip URLs with Digits (--nodigit)
+
+Filter out URLs containing numbers (useful for filtering API endpoints with IDs):
+
+```console
+$ echo "https://example.com/users/123/profile" | urlcut --depth all --nodigit
+(no output - URL contains digits)
+
+$ echo "https://example.com/users/profile" | urlcut --depth all --nodigit
+https://example.com/users
+https://example.com/users/profile
+```
+
 ### Multiple URLs from file
 
 **urls.txt:**
@@ -200,10 +236,12 @@ https://example.com/products/electronics
 ## How It Works
 
 1. Reads URLs from **stdin** (supports piping)
-2. Parses each URL using Go's `net/url` package
-3. Splits the path by `/` delimiter
-4. Detects and skips segments with file extensions (e.g., `.php`, `.html`)
-5. Reconstructs and prints progressively deeper directory paths up to the requested depth
+2. Cleans URLs by removing junk special characters (`"`, `'`, `,`, `$`, `!`, `;`, etc.)
+3. Skips URLs containing multiple `http://` or `https://` protocols
+4. Parses each URL using Go's `net/url` package
+5. Splits the path by `/` delimiter
+6. Detects and skips segments with file extensions (e.g., `.php`, `.html`)
+7. Reconstructs and prints progressively deeper directory paths up to the requested depth
 
 ## License
 
